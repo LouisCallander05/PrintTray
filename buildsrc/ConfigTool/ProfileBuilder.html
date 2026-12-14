@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>PrintTray · Intune profile builder</title><style>:root{font:16px/1.5 "Segoe UI",sans-serif;color:#203245;background:#EEF2F3}main{max-width:48rem;margin:2rem auto;padding:2rem;background:white;border-top:5px solid #137C83}h1{line-height:1.15}label{display:block;font-weight:650;margin:.85rem 0 .25rem}input:not([type=checkbox]),textarea{width:100%;box-sizing:border-box;padding:.65rem;font:inherit;border:1px solid #80908f;border-radius:.25rem}textarea,output{font-family:ui-monospace,monospace}button{padding:.6rem 1rem;margin:.6rem .4rem .6rem 0;color:white;background:#106B71;border:0;border-radius:.25rem}small{color:#435356}#msg{font-weight:600}footer{border-top:1px solid #bbb;margin-top:1rem;padding-top:1rem}</style><main><small>PrintTray / Technician tools</small><h1>Build an Intune printer-list setting</h1><p>This offline form generates two fields to paste into a Windows custom configuration profile. It does not sign in, change Intune or install anything.</p>
+<label for="branch">Distribution channel</label><select id="branch"><option value="nonStore" selected>Sideload / signed LOB (nonStore)</option><option value="AppStore">Microsoft Store (AppStore)</option></select>
+<label for="pfn">Installed package family name (required)</label><input required id="pfn" placeholder="Copy PackageFamilyName for this channel"><small>For the corrected signed pilot, confirm PrintTray_ngptde13qw5qe on the device. The Store identity can differ; use its own installed PFN.</small>
+<label for="key">Policy key (one per audience)</label><input id="key" value="Printers-Pilot">
+<label for="qs">Full printer UNC paths, one per line</label><textarea rows="5" id="qs" placeholder="\\print.example\Queue A"></textarea>
+<button id="gen">Generate setting</button><p role="status" id="msg"></p>
+<label for="uri">OMA-URI</label><textarea readonly id="uri" rows="3"></textarea>
+<label for="val">Value (Intune data type: String)</label><textarea readonly id="val" rows="5"></textarea>
+<footer>To withdraw this list, remove its assignment and verify deletion on the client. An empty String is not a withdrawal. See Packaging/README.md if the setting persists.</footer></main>
+<script id="policy">
+function build(p,k,text,branch='nonStore') {
+ const fail=m=>{throw Error(m)};
+ if (!['nonStore','AppStore'].includes(branch)) fail('Select a distribution channel.');
+ const name=p.split('_')[0];
+ if (!/^[a-z0-9.-]{3,50}_[0-9a-hjkmnp-tv-z]{13}$/i.test(p) || p.trim()!==p || name.endsWith('.') ||
+     /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)|(?:^|\.)xn--/i.test(name)) fail('Enter the actual installed package family name.');
+ if (!/^Printers-[A-Za-z0-9][A-Za-z0-9.-]{0,55}$/i.test(k) || k.trim()!==k) fail('Use Printers- followed by a short audience identifier.');
+ if (/^Printers-Remove/i.test(k)) fail('Remove lists are not supported. Withdraw the original assignment instead.');
+ const value=text.split(/\r\n|\r|\n/).filter(line=>line.trim()!=='').join('\n');
+ if (!value) fail('Enter a printer path. A blank value cannot retire a list.');
+ const paths=value.split('\n'), seen=new Set();
+ if (paths.length>64 || value.length>3500) fail('List is too large; split it across distinct keys.');
+ for (const path of paths) {
+  const parts=path.slice(2).split('\\'), [host,share]=parts;
+  if (!path.startsWith('\\\\') || parts.length!==2 || host.length>253 || !host.split('.').every(s=>/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/.test(s)) || path.length>255 || !share || share.length>128 || /[^A-Za-z0-9 _().-]/.test(share) || share.trim()!==share || share.endsWith('.') || /[<>:"/|?*\x00-\x1f\x7f-\x9f]/.test(path) || /^(?:CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³])(?:\.|$)/i.test(share)) fail('Invalid printer share: '+path);
+  const key=path.toUpperCase(); if(seen.has(key)) fail('Duplicate printer share: '+path); seen.add(key);
+ }
+ return {uri:'./User/Vendor/MSFT/EnterpriseModernAppManagement/AppManagement/'+branch+'/'+p+'/AppSettingPolicy/'+k,value};
+}
+</script><script>
+const by=id=>document.getElementById(id);
+function reset(){by('uri').value='';by('val').value='';by('msg').textContent='';}
+for (const id of ['pfn','key','qs']) by(id).addEventListener('input',reset);
+by('branch').addEventListener('change',()=>{by('pfn').value='';reset();});
+by('gen').onclick=()=>{reset();try {const r=build(by('pfn').value,by('key').value,by('qs').value,by('branch').value);by('uri').value=r.uri;by('val').value=r.value;by('msg').textContent='Copy both fields into the user-targeted profile.';} catch(e){by('msg').textContent=e.message;}};
+</script></html>

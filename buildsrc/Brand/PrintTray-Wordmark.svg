@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="195" height="48" viewBox="0 0 195 48"><title>PrintTray</title>
+<g transform="translate(3 1) scale(1)">
+<path fill="none" stroke="#203245" stroke-width="5" stroke-linejoin="round" d="M 3 34 L 3 5 L 14 5 C 26 5 26 21 14 21 L 3 21"/>
+</g>
+<g transform="translate(31 1) scale(1)">
+<path fill="none" stroke="#203245" stroke-width="5" stroke-linejoin="round" d="M 2 34 L 2 15 M 2 22 C 4 16 8 14 13 15"/>
+</g>
+<g transform="translate(49 1) scale(1)">
+<path fill="none" stroke="#203245" stroke-width="5" stroke-linejoin="round" d="M 2 15 L 2 34 M 2 5 L 2 8"/>
+</g>
+<g transform="translate(59 1) scale(1)">
+<path fill="none" stroke="#203245" stroke-width="5" stroke-linejoin="round" d="M 2 34 L 2 15 M 2 22 C 3 12 18 11 18 23 L 18 34"/>
+</g>
+<g transform="translate(84 1) scale(1)">
+<path fill="none" stroke="#203245" stroke-width="5" stroke-linejoin="round" d="M 5 8 L 5 28 C 5 34 8 35 14 33 M 0 16 L 13 16"/>
+</g>
+<g transform="translate(103 1) scale(1)">
+<path fill="none" stroke="#137C83" stroke-width="5" stroke-linejoin="round" d="M 0 5 L 24 5 M 12 5 L 12 34"/>
+</g>
+<g transform="translate(127 1) scale(1)">
+<path fill="none" stroke="#137C83" stroke-width="5" stroke-linejoin="round" d="M 2 34 L 2 15 M 2 22 C 4 16 8 14 13 15"/>
+</g>
+<g transform="translate(145 1) scale(1)">
+<path fill="none" stroke="#137C83" stroke-width="5" stroke-linejoin="round" d="M 17 34 L 17 15 M 17 21 C 15 12 2 12 2 25 C 2 37 15 37 17 28"/>
+</g>
+<g transform="translate(169 1) scale(1)">
+<path fill="none" stroke="#137C83" stroke-width="5" stroke-linejoin="round" d="M 1 15 L 10 33 M 19 15 L 10 35 C 8 41 6 43 2 43"/>
+</g>
+</svg>

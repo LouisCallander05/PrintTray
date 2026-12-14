@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><title>PrintTray</title>
+<g transform="translate(0 0) scale(1)">
+<path fill="#203245" d="M 6 1 L 18 1 L 18 8 L 6 8 Z"/>
+<path fill="#F5FAF8" d="M 7 2 L 17 2 L 17 7 L 7 7 Z"/>
+<path fill="#137C83" d="M 3 7 L 21 7 L 23 10 L 23 18 L 22 19 L 2 19 L 1 18 L 1 10 Z"/>
+<path fill="#68E2E3" d="M 19 10 L 21 10 L 21 11 L 19 11 Z"/>
+<path fill="#203245" d="M 4 14 L 7 14 L 8 15 L 16 15 L 17 14 L 20 14 L 20 19 L 4 19 Z"/>
+<path fill="#203245" d="M 7 16 L 18 16 L 16 23 L 4 23 Z"/>
+<path fill="#F5FAF8" d="M 8 17 L 17 17 L 15 22 L 5 22 Z"/>
+</g>
+</svg>

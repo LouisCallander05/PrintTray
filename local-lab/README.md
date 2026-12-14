@@ -1,0 +1,31 @@
+# PrintTray Local Lab 1.4.0 — Windows x64
+
+Use a disposable, non-administrator Windows account on an isolated lab PC with an authorised test print server. This is not a dry run: Apply can add real printer connections and adopt existing ones; a confirmed withdrawal can disconnect them. No Intune, MSIX installation, policy change, startup registration or school account is needed. Do not use production shares. If Windows blocks this unsigned executable, follow your organisation's approval process; don't bypass protection.
+
+1. Extract the entire ZIP into a local folder. Exit any running PrintTray tray for that user. Preinstall the matching test driver using your normal approved process. Optionally map test queue A manually beforehand and leave an unrelated test queue connected to check that it survives.
+2. Open **lab-printers.txt** beside the EXE in Notepad. Replace *every* example UNC with your real lab server and queue. Save as UTF-8. Use exactly two backslashes before the host and one before the queue. Put each full UNC on its own actual line (press Enter):
+
+   ```text
+   \\replace-me.invalid\Lab-Queue-A
+   \\replace-me.invalid\Lab-Queue-B
+   ```
+
+   The sample hostname is deliberately blocked. No JSON, quotes, commas, comments, revision field or literal `\n`. Blank lines between entries are fine. No duplicate paths. Empty, missing, invalid or unreadable input is not a withdrawal.
+3. Launch **SchoolPrint.LocalLab.exe** normally. **My printers** lists each assigned full UNC. **Installed** means the current user’s connection was observed, not that the lab owns it. **Install** asks permission to connect just that row. **… → Reinstall** is available only for an installed, assigned, lab-owned row. It names that share in a default-No confirmation and disconnects it before reconnecting; if reconnect fails, use Install after correcting the issue. No automatic add, adoption, reinstall or withdrawal occurs at launch.
+4. Search filters the displayed assignments by share or full path without changing them; Escape clears the search. The tray’s only actions are **Refresh printers** (read the file and current connections without applying anything) and **View printers** (open My printers). The **Logs** view shows the most recent 200 local operations/errors, newest first, retained across restarts in `%LOCALAPPDATA%\SchoolPrint-LocalLab\1.3\operations.log`. Closing hides the window; the window’s **… → Exit** ends the app. No background timer.
+5. To test bulk add/adoption, use the window’s **… → Apply lab-printers.txt (add/adopt)…**. Review the scrollable list and confirm. This can adopt matching manual connections; unrelated connections should remain unchanged.
+6. To test loss of the last assignment, choose **… → Simulate withdrawal…**. Review the exact names in the scrollable preview. Cancel to make no changes. Continue and explicitly select **Yes** only if every listed connection may be disconnected. This passes an absent lab assignment to the production core and permits disconnects only for the names you just reviewed. Previously manual connections adopted in this lab are included. The text file is untouched; no automatic reapply occurs. Check that only the listed connections disappeared and that the unrelated queue remains. Apply again explicitly to restore assignments.
+
+**Safety boundary:** Merely editing, deleting or truncating the file cannot disconnect a queue. An ordinary Apply may add/adopt new entries but will block attempted removals; use explicit withdrawal and then Apply the desired list to test replacements. Connection rights on the server are not changed. The private ownership ledger under `%LOCALAPPDATA%\SchoolPrint-LocalLab\1.3\state` is machine/user-specific and not configuration. Do not edit or delete it to simulate withdrawal. The 1.3.x Local Lab ledger is retained; production and earlier lab ledgers are not used. Stay in one disposable account; avoid changing connections concurrently. If a driver or server is unavailable, open Logs instead of elevating.
+
+**Build/verification:** `source/local-lab/Tray/Tray.csproj` directly references `source/buildsrc/Core/Core.csproj`. The executable, tray and lab windows use the same bundled `source/buildsrc/Brand/PrintTray.ico`; no icon file needs to sit beside the EXE. `CORE-SHA256.txt` binds the exact production core sources. With Python 3 and .NET 10 SDK plus Windows targeting and win-x64 runtime packs, run `python source/local-lab/package_lab.py NEW_OUTPUT.zip` from the extracted folder (`DOTNET` can specify the dotnet executable). It runs host-side fake-spooler checks, builds a self-contained x64 Windows executable, and validates the archive. No live Windows spooler or GUI is exercised by packaging. Optional: `python source/local-lab/package_lab.py --verify-production LAB.zip PRODUCTION-SOURCE.zip` compares every bound core source against the production kit.
+
+**Windows UI smoke test (opt in, interactive desktop):** From the extracted folder, run the following in PowerShell. Set Windows display scaling to **250%** and run on that display. Use a fresh output directory per run. The final argument requires the window to report 240 DPI. This opens the actual lab window and exercises buttons at normal, minimum and maximized sizes. It uses only disposable local input, never opens your printer file, reads no connection or ownership data, and does not write the normal operations log. It checks setup and error states, rail/header bounds, both tray actions, and filtering against two disposable test-only paths. No example printer is displayed as live during normal use.
+
+```powershell
+$p = Start-Process .\SchoolPrint.LocalLab.exe -ArgumentList '--ui-smoke ui-smoke-140 240' -Wait -PassThru
+Get-Content .\ui-smoke-140\result.txt
+if ($p.ExitCode -ne 0) { throw "UI smoke failed: $($p.ExitCode)" }
+```
+
+The output directory contains `result.txt` and actual WinForms renders `normal-setup.png`, `minimum-setup.png`, `maximized-setup.png` as those stages complete. A passing report includes the measured DPI. No Windows GUI result is implied by the cross-platform build checks. The 1.3.x lab log and ownership paths are intentionally unchanged by this UI update.

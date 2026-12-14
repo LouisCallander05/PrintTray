@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi"><Product Id="DF71F235-B59D-4CF1-9795-226DC9E74A87" Name="PrintTray Local Lab" Manufacturer="PrintTray" Language="1033" Version="1.4.1" UpgradeCode="F0E2D91C-38D1-4C73-BFA5-E3AF30A82F90">
+<Package InstallerVersion="500" Compressed="yes" InstallScope="perUser"/>
+<Media Id="1" Cabinet="payload.cab" EmbedCab="yes"/>
+<Upgrade Id="F0E2D91C-38D1-4C73-BFA5-E3AF30A82F90"><UpgradeVersion Minimum="0.0.0" IncludeMinimum="yes" Maximum="1.4.1" IncludeMaximum="no" Property="OLDERPRODUCTS"/><UpgradeVersion Minimum="1.4.1" IncludeMinimum="yes" OnlyDetect="yes" Property="BLOCKPRODUCTS"/></Upgrade>
+<Condition Message="A same or newer PrintTray Local Lab is already installed.">Installed OR NOT BLOCKPRODUCTS</Condition>
+<Condition Message="Install only for the signed-in Windows x64 user.">Installed OR (VersionNT64 AND NOT ALLUSERS)</Condition>
+<InstallExecuteSequence><RemoveExistingProducts After="InstallInitialize"/></InstallExecuteSequence>
+<Directory Id="TARGETDIR" Name="SourceDir"><Directory Id="LocalAppDataFolder"><Directory Id="ProgramsDir" Name="Programs"><Directory Id="INSTALLDIR" Name="PrintTray Local Lab"><Component Id="App" Guid="26C595FD-2190-4238-B5FC-2EF759C29370" Win64="yes"><RegistryValue Id="AppMark" Root="HKCU" Key="Software\PrintTray\LocalLabMSI" Name="Application" Type="integer" Value="1" KeyPath="yes"/><File Id="LabExe" Name="SchoolPrint.LocalLab.exe" Source="publish/SchoolPrint.LocalLab.exe"/><RemoveFolder Id="CleanInstall" On="uninstall"/></Component></Directory></Directory></Directory><Directory Id="ProgramMenuFolder"><Component Id="Menu" Guid="57801CA3-B6EA-4E5E-AD93-5934D938FE74" Win64="yes"><RegistryValue Id="MenuMark" Root="HKCU" Key="Software\PrintTray\LocalLabMSI" Name="Shortcut" Type="integer" Value="1" KeyPath="yes"/><Shortcut Id="LaunchLab" Name="PrintTray Local Lab" Target="[#LabExe]" WorkingDirectory="INSTALLDIR" Description="Open PrintTray Local Lab; no automatic printer changes"/></Component></Directory></Directory>
+<Feature Id="LocalLab" Title="PrintTray Local Lab" Level="1"><ComponentRef Id="App"/><ComponentRef Id="Menu"/></Feature>
+</Product></Wix>

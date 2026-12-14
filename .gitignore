@@ -1,0 +1,17 @@
+bin/
+obj/
+out/
+artifacts/
+__pycache__/
+*.zip
+*.msix
+*.msi
+*.exe
+*.dll
+*.pfx
+*.p12
+*.pem
+*.key
+.env*
+lab-printers.txt
+!local-lab/lab-printers.txt
